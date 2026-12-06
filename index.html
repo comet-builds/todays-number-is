@@ -169,7 +169,7 @@
             font-family: 'Press Start 2P', sans-serif;
             font-size: 8px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background-color 0.2s, color 0.2s;
             text-transform: uppercase;
         }
 
@@ -191,7 +191,7 @@
             font-family: 'Press Start 2P', sans-serif;
             cursor: pointer;
             font-size: 8px;
-            transition: all 0.2s;
+            transition: color 0.2s, border-color 0.2s, text-shadow 0.2s;
         }
 
         .mode-btn:hover {
@@ -629,17 +629,23 @@
     }
 
     // --- Text ---
-    function typeText(text, callback) {
-        startLoop();
-        isTyping = true;
-        dialogueBox.style.display = 'block';
-        dialogueBox.textContent = '';
+    function wait(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
 
-        typingText = text;
-        typingCallback = callback;
-        typingIndex = 0;
-        typingNextTime = 0;
-        typingBuffer = "";
+    function typeText(text) {
+        return new Promise((resolve) => {
+            startLoop();
+            isTyping = true;
+            dialogueBox.style.display = 'block';
+            dialogueBox.textContent = '';
+
+            typingText = text;
+            typingCallback = resolve;
+            typingIndex = 0;
+            typingNextTime = 0;
+            typingBuffer = "";
+        });
     }
 
     const dateFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -649,79 +655,73 @@
     }
 
     // --- Sequence ---
-    function startGame() {
+    async function startGame() {
         startOverlay.style.display = 'none';
 
         gameState = 'BLACK_SCREEN_1';
         startLoop();
-        setTimeout(() => {
-            gameState = 'TITLE_CARD';
-            startLoop();
-            setTimeout(() => {
-                initAudio();
-                startIntroSequence();
-            }, 3000);
-        }, 1000);
+        await wait(1000);
+
+        gameState = 'TITLE_CARD';
+        startLoop();
+        await wait(3000);
+
+        initAudio();
+        startIntroSequence();
     }
 
-    function startIntroSequence() {
+    async function startIntroSequence() {
         gameState = 'INTRO';
         startLoop();
         const dateStr = getFormattedDate();
 
-        setTimeout(() => {
-            typeText("HERE WE GO FOR TODAY’S NUMBER.", () => {
-                setTimeout(() => {
-                    typeText(`IT’S ${dateStr}.`, () => {
-                         setTimeout(startExplainPhase, 2000);
-                    });
-                }, 2000);
-            });
-        }, 2000);
+        await wait(2000);
+        await typeText("HERE WE GO FOR TODAY’S NUMBER.");
+        await wait(2000);
+        await typeText(`IT’S ${dateStr}.`);
+        await wait(2000);
+        startExplainPhase();
     }
 
-    function startExplainPhase() {
+    async function startExplainPhase() {
         gameState = 'EXPLAIN';
         startLoop();
-        setTimeout(() => {
-            typeText("TEN BALLS. EACH BALL HAS A NUMBER.|^NUMBERS ONE THROUGH TEN.", () => {
-                setTimeout(startSwirlPhase, 2000);
-            });
-        }, 500);
+        await wait(500);
+        await typeText("TEN BALLS. EACH BALL HAS A NUMBER.|^NUMBERS ONE THROUGH TEN.");
+        await wait(2000);
+        startSwirlPhase();
     }
 
-    function startSwirlPhase() {
-        typeText("SWIRL THE NUMBERS.", () => {
-             setTimeout(() => {
-                 gameState = 'SWIRLING';
-                 startLoop();
-                 let swirlTime = 0;
-                 const swirlInterval = setInterval(() => {
-                     shakeFrame++;
-                     swirlTime += 100;
-                     if (swirlTime % 150 === 0) playSwirlSound();
+    async function startSwirlPhase() {
+        await typeText("SWIRL THE NUMBERS.");
+        await wait(1000);
 
-                     if (swirlTime >= 5000) {
-                         clearInterval(swirlInterval);
-                         setTimeout(pickNumberPhase, 1500);
-                     }
-                 }, 100);
-             }, 1000);
-        });
+        gameState = 'SWIRLING';
+        startLoop();
+        let swirlTime = 0;
+        const swirlInterval = setInterval(() => {
+            shakeFrame++;
+            swirlTime += 100;
+            if (swirlTime % 150 === 0) playSwirlSound();
+
+            if (swirlTime >= 5000) {
+                clearInterval(swirlInterval);
+                setTimeout(pickNumberPhase, 1500);
+            }
+        }, 100);
     }
 
-    function pickNumberPhase() {
+    async function pickNumberPhase() {
         gameState = 'PICK';
         startLoop();
         shakeFrame = 0;
-        setTimeout(() => {
-             typeText("PICK A NUMBER.", () => {
-                 setTimeout(revealNumber, 2000);
-             });
-        }, 500);
+        await wait(500);
+        await typeText("PICK A NUMBER.");
+        await wait(2000);
+        revealNumber();
     }
 
-    function revealNumber() {
+    async function revealNumber() {
         gameState = 'REVEAL';
         startLoop();
 
@@ -731,29 +731,27 @@
             winningNumber = Math.floor(Math.random() * 10) + 1;
         }
 
-        setTimeout(() => {
-             typeText(`TODAY’S NUMBER IS…| ${winningNumber}!`, () => {
-                 setTimeout(() => {
-                     gameState = 'BLACK_SCREEN_2';
-                     startLoop();
-                     dialogueBox.style.display = 'none';
-                     setTimeout(endGame, 1000);
-                 }, 4000);
-             });
-        }, 500);
+        await wait(500);
+        await typeText(`TODAY’S NUMBER IS…| ${winningNumber}!`);
+        await wait(4000);
+
+        gameState = 'BLACK_SCREEN_2';
+        startLoop();
+        dialogueBox.style.display = 'none';
+        await wait(1000);
+        endGame();
     }
 
-    function endGame() {
+    async function endGame() {
         gameState = 'OUTRO';
         startLoop();
 
-        setTimeout(() => {
-            const restartHandler = () => {
-                document.removeEventListener('click', restartHandler);
-                resetGame();
-            };
-            document.addEventListener('click', restartHandler);
-        }, 2000);
+        await wait(2000);
+        const restartHandler = () => {
+            document.removeEventListener('click', restartHandler);
+            resetGame();
+        };
+        document.addEventListener('click', restartHandler);
     }
 
     function resetGame() {
