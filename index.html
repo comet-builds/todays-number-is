@@ -25,7 +25,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=ABCDEFGHIJKLMNOPRSTUVWY0123456789%20.%2C!%3F%E2%80%99%E2%80%A6&display=block" rel="stylesheet" referrerpolicy="no-referrer">
 
     <style>
         :root {
@@ -239,6 +239,10 @@
         }
 
         .mode-select {
+            border: 0;
+            margin: 0;
+            padding: 0;
+            min-inline-size: 0;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -280,13 +284,7 @@
 
 <main id="tv-container">
     <div id="screen" tabindex="-1">
-        <canvas
-            id="gameCanvas"
-            width="320"
-            height="240"
-            role="img"
-            aria-label="Pixel-art television stage depicting David Lynch at a desk with a glass jar of numbered balls."
-        >
+        <canvas id="gameCanvas" width="320" height="240">
             <p>A pixel-art tribute to David Lynch’s Today’s Number Is… show.</p>
         </canvas>
 
@@ -301,10 +299,10 @@
             </div>
 
             <div class="options-container">
-                <div id="mode-selector" class="mode-select" role="group" aria-label="Number generation mode" hidden>
+                <fieldset id="mode-selector" class="mode-select" aria-label="Number generation mode" hidden>
                     <button type="button" id="btn-det" class="mode-btn" aria-pressed="true">DETERMINISTIC</button>
                     <button type="button" id="btn-rnd" class="mode-btn" aria-pressed="false">RANDOM</button>
-                </div>
+                </fieldset>
                 <button type="button" id="btn-options" class="options-trigger" aria-controls="mode-selector">OPTIONS</button>
             </div>
         </div>
@@ -938,11 +936,12 @@
         }
     });
 
-    document.fonts?.ready.then(() => {
-        if (!isLooping) startLoop();
-    });
-
     startLoop();
+
+    if (document.fonts) {
+        await document.fonts.ready;
+        if (!isLooping) startLoop();
+    }
 </script>
 </body>
 </html>
