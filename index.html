@@ -577,9 +577,12 @@
     const bgCanvas = createBackground();
 
     function drawJarHold(cx, cy) {
-        const isShaking = gameState === 'SWIRLING' && !prefersReducedMotion;
-        const hOffX = isShaking ? (shakeFrame % 2 === 0 ? -2 : 2) : 0;
-        const hOffY = isShaking ? (shakeFrame % 3 === 0 ? -2 : 2) : 0;
+        let hOffX = 0;
+        let hOffY = 0;
+        if (gameState === 'SWIRLING' && !prefersReducedMotion) {
+            hOffX = shakeFrame % 2 === 0 ? -2 : 2;
+            hOffY = shakeFrame % 3 === 0 ? -2 : 2;
+        }
         const jx = cx - 10 + hOffX;
         const jy = cy - 45 + hOffY;
 
